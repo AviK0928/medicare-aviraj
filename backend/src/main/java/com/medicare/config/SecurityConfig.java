@@ -1,8 +1,8 @@
 package com.medicare.config;
 
-import com.medicare.auth.JwtAuthFilter;
-import com.medicare.auth.JwtService;
-import com.medicare.user.UserRepository;
+import com.medicare.auth.security.JwtAuthFilter;
+import com.medicare.auth.security.JwtService;
+import com.medicare.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
