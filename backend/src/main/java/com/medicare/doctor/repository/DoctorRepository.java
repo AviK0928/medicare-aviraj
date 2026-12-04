@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
-    String SEARCH_FROM = """
+    String SEARCH_WHERE = """
         FROM doctors d JOIN users u ON u.id = d.user_id
         WHERE d.is_available AND u.is_active
           AND (:q = ''
@@ -38,13 +38,13 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
         """)
     List<String> findActiveSpecializations();
 
-    @Query(value = "SELECT d.* " + SEARCH_FROM + """
+    @Query(value = "SELECT d.* " + SEARCH_WHERE + """
         ORDER BY
           CASE WHEN :sort = 'fee' THEN d.consultation_fee END ASC,
           CASE WHEN :sort = 'experience' THEN d.experience_years END DESC,
           d.rating DESC, d.id
         """,
-            countQuery = "SELECT count(*) " + SEARCH_FROM,
+            countQuery = "SELECT count(*) " + SEARCH_WHERE,
             nativeQuery = true)
     Page<Doctor> search(@Param("q") String q, @Param("spec") String spec,
                         @Param("minFee") BigDecimal minFee, @Param("maxFee") BigDecimal maxFee,

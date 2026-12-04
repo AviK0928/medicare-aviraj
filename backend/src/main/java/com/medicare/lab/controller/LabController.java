@@ -2,10 +2,7 @@ package com.medicare.lab.controller;
 
 import com.medicare.auth.security.AuthUser;
 import com.medicare.common.PageResponse;
-import com.medicare.lab.dto.LabBookingRequest;
-import com.medicare.lab.dto.LabBookingView;
-import com.medicare.lab.dto.LabReport;
-import com.medicare.lab.dto.LabStatusRequest;
+import com.medicare.lab.dto.*;
 import com.medicare.lab.entity.LabStatus;
 import com.medicare.lab.entity.LabTest;
 import com.medicare.lab.service.LabService;
@@ -26,8 +23,9 @@ public class LabController {
     private final LabService labService;
 
     @GetMapping("/lab-tests")
-    public List<LabTest> tests(@RequestParam(required = false) String q) {
-        return labService.tests(q);
+    public PageResponse<LabTestView> tests(@RequestParam(required = false) String q,
+                                           @RequestParam(defaultValue = "0") int page) {
+        return labService.tests(q, page);
     }
 
     @PostMapping("/lab-bookings")

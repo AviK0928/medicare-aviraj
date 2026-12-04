@@ -6,10 +6,7 @@ import com.medicare.common.ApiException;
 import com.medicare.common.PageResponse;
 import com.medicare.doctor.entity.Doctor;
 import com.medicare.doctor.repository.DoctorRepository;
-import com.medicare.lab.dto.LabBookingRequest;
-import com.medicare.lab.dto.LabBookingView;
-import com.medicare.lab.dto.LabReport;
-import com.medicare.lab.dto.LabStatusRequest;
+import com.medicare.lab.dto.*;
 import com.medicare.lab.entity.LabBooking;
 import com.medicare.lab.entity.LabStatus;
 import com.medicare.lab.entity.LabTest;
@@ -29,6 +26,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -48,8 +46,11 @@ public class LabService {
     }
 
     @Transactional(readOnly = true)
-    public List<LabTest> tests(String q) {
-        return labTestRepository.findByNameContainingIgnoreCaseOrderByName(q == null ? "" : q.trim());
+    public PageResponse<LabTestView> tests(String q, int page) {
+        return PageResponse.of(labTestRepository.search(
+                        q == null ? "" : q.trim().toLowerCase(Locale.ROOT),
+                        PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by("name")))
+                .map(LabTestView::from));
     }
 
     @Transactional
