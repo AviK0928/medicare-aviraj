@@ -2,25 +2,33 @@ package com.medicare.doctor;
 
 import com.medicare.appointment.AppointmentRepository;
 import com.medicare.appointment.AppointmentStatus;
+import com.medicare.appointment.BookedSlot;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.*;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class SlotService {
 
+    private static final int LOOKAHEAD_DAYS = 7;
+
     private final AppointmentRepository appointmentRepository;
     private final Clock clock;
 
+    public static String dayCode(LocalDate date) {
+        return date.getDayOfWeek().name().substring(0, 3);
+    }
+
+    public LocalDate today() {
+        return LocalDate.now(clock);
+    }
+
     public boolean isWorkingDay(Timings timings, LocalDate date) {
-        String code = date.getDayOfWeek().name().substring(0, 3);
-        return timings.days() != null && timings.days().contains(code);
+        return timings.days() != null && timings.days().contains(dayCode(date));
     }
 
     public List<LocalTime> allSlots(Timings timings) {
@@ -53,5 +61,42 @@ public class SlotService {
                 .map(t -> new SlotView(t, !booked.contains(t) && !isPast(date, t)))
                 .toList();
         return new DaySlots(date, true, slots);
+    }
+
+    public Map<Long, LocalDateTime> nextSlots(Collection<Doctor> doctors) {
+        if (doctors.isEmpty()) {
+            return Map.of();
+        }
+        LocalDate today = today();
+        List<Long> ids = doctors.stream().map(Doctor::getId).toList();
+        Set<BookedSlot> booked = appointmentRepository.findActiveBetween(
+                        ids, today, today.plusDays(LOOKAHEAD_DAYS - 1), AppointmentStatus.CANCELLED)
+                .stream()
+                .map(a -> new BookedSlot(a.getDoctor().getId(), a.getAppointmentDate(), a.getSlotTime()))
+                .collect(Collectors.toSet());
+
+        Map<Long, LocalDateTime> result = new HashMap<>();
+        for (Doctor d : doctors) {
+            LocalDateTime next = nextSlot(d, today, booked);
+            if (next != null) {
+                result.put(d.getId(), next);
+            }
+        }
+        return result;
+    }
+
+    private LocalDateTime nextSlot(Doctor doctor, LocalDate today, Set<BookedSlot> booked) {
+        for (int i = 0; i < LOOKAHEAD_DAYS; i++) {
+            LocalDate date = today.plusDays(i);
+            if (!isWorkingDay(doctor.getTimings(), date)) {
+                continue;
+            }
+            for (LocalTime t : allSlots(doctor.getTimings())) {
+                if (!isPast(date, t) && !booked.contains(new BookedSlot(doctor.getId(), date, t))) {
+                    return LocalDateTime.of(date, t);
+                }
+            }
+        }
+        return null;
     }
 }
