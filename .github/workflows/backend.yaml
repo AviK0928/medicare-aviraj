@@ -1,0 +1,46 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'database/**', '.github/workflows/backend.yml']
+  pull_request:
+    paths: ['backend/**', 'database/**', '.github/workflows/backend.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: medicare
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d medicare"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load schema and seed
+        env:
+          PGPASSWORD: postgres
+          PGTZ: Asia/Kolkata
+        run: |
+          psql -h localhost -p 5433 -U postgres -d medicare -v ON_ERROR_STOP=1 -q -f database/schema.sql
+          psql -h localhost -p 5433 -U postgres -d medicare -v ON_ERROR_STOP=1 -q -f database/seed.sql
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and test
+        working-directory: backend
+        run: ./mvnw -B verify
