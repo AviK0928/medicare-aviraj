@@ -171,9 +171,9 @@ public class DashboardService {
                 """, (rs, i) -> new DayAmount(rs.getObject("day", LocalDate.class), rs.getBigDecimal("amount")),
                 today.minusDays(6), today);
 
-        List<AppointmentView> latest = appointmentRepository.findTop5ByOrderByCreatedAtDesc()
+        List<AppointmentView> latest = appointmentRepository.findTop5ByOrderByCreatedAtDescIdDesc()
                 .stream().map(AppointmentView::from).toList();
-        List<AdminDashboard.RecentUser> registrations = userRepository.findTop5ByRoleOrderByCreatedAtDesc(Role.PATIENT)
+        List<AdminDashboard.RecentUser> registrations = userRepository.findTop5ByRoleOrderByCreatedAtDescIdDesc(Role.PATIENT)
                 .stream().map(u -> new AdminDashboard.RecentUser(u.getId(), u.getName(), u.getEmail(), u.getCreatedAt()))
                 .toList();
 

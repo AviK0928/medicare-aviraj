@@ -31,5 +31,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> search(@Param("roles") Collection<Role> roles, @Param("q") String q,
                       @Param("activeFilter") String activeFilter, Pageable pageable);
 
-    List<User> findTop5ByRoleOrderByCreatedAtDesc(Role role);
+    List<User> findTop5ByRoleOrderByCreatedAtDescIdDesc(Role role);
 }
