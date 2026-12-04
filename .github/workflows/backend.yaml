@@ -3,13 +3,20 @@ name: Backend CI
 on:
   push:
     branches: [main]
-    paths: ['backend/**', 'database/**', '.github/workflows/backend.yml']
+    paths:
+      - "backend/**"
+      - "database/**"
+      - ".github/workflows/backend.yml"
   pull_request:
-    paths: ['backend/**', 'database/**', '.github/workflows/backend.yml']
+    paths:
+      - "backend/**"
+      - "database/**"
+      - ".github/workflows/backend.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     services:
       postgres:
         image: postgres:15
@@ -24,6 +31,7 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+
     steps:
       - uses: actions/checkout@v5
 
@@ -32,14 +40,18 @@ jobs:
           PGPASSWORD: postgres
           PGTZ: Asia/Kolkata
         run: |
-          psql -h localhost -p 5433 -U postgres -d medicare -v ON_ERROR_STOP=1 -q -f database/schema.sql
-          psql -h localhost -p 5433 -U postgres -d medicare -v ON_ERROR_STOP=1 -q -f database/seed.sql
+          psql -h localhost -p 5433 -U postgres -d medicare -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql -h localhost -p 5433 -U postgres -d medicare -v ON_ERROR_STOP=1 -f database/seed.sql
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
           cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Generate throwaway JWT secret
+        run: echo "JWT_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - name: Build and test
         working-directory: backend
