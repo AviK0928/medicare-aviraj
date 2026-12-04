@@ -1,0 +1,498 @@
+{
+  "info": {
+    "name": "MediCare API",
+    "description": "Core flows of the MediCare backend. Run the folders top to bottom: each login stores its token, later requests reuse saved ids.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "patientToken", "value": "" },
+    { "key": "doctorToken", "value": "" },
+    { "key": "pharmacistToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "tomorrow", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "queueAppointmentId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "labBookingId", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const ist = new Date(Date.now() + 330 * 60000);",
+          "ist.setUTCDate(ist.getUTCDate() + 1);",
+          "pm.collectionVariables.set('tomorrow', ist.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login as patient (Priya)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('patientToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"priya@medicare.in\",\"password\":\"patient123\",\"role\":\"PATIENT\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login as doctor (Dr. Rao)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('doctorToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"dr.rao@medicare.in\",\"password\":\"doctor123\",\"role\":\"DOCTOR\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login as pharmacist",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('pharmacistToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"pharma@medicare.in\",\"password\":\"pharma123\",\"role\":\"PHARMACIST\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login as admin",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@medicare.in\",\"password\":\"admin123\",\"role\":\"ADMIN\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Register new patient",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Demo Patient\",\"email\":\"{{$randomEmail}}\",\"password\":\"secret1\",\"phone\":\"9876543210\"}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/me"
+          }
+        },
+        {
+          "name": "No token -> 401",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+          ] } }],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/me" }
+        }
+      ]
+    },
+    {
+      "name": "2. Doctors",
+      "item": [
+        {
+          "name": "Search by symptom (fever)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/doctors?q=fever"
+          }
+        },
+        {
+          "name": "Filter and sort (fee 500-900, by fee)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/doctors?minFee=500&maxFee=900&sort=fee&page=0"
+          }
+        },
+        {
+          "name": "Doctor profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/doctors/1"
+          }
+        },
+        {
+          "name": "Live slots for tomorrow",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/doctors/1/slots?date={{tomorrow}}"
+          }
+        },
+        {
+          "name": "Pharmacist searches doctors -> 403",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacistToken}}" }],
+            "url": "{{baseUrl}}/doctors"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Appointments",
+      "item": [
+        {
+          "name": "Book slot",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('appointmentId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"doctorId\":1,\"date\":\"{{tomorrow}}\",\"slotTime\":\"16:30\",\"reason\":\"Chest pain since 2 days\"}" },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Book same slot again -> 409",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('409 Slot already booked', () => {",
+            "  pm.response.to.have.status(409);",
+            "  pm.expect(pm.response.json().message).to.eql('Slot already booked');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"doctorId\":1,\"date\":\"{{tomorrow}}\",\"slotTime\":\"16:30\"}" },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "My upcoming appointments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/appointments?scope=upcoming"
+          }
+        },
+        {
+          "name": "Reschedule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"date\":\"{{tomorrow}}\",\"slotTime\":\"16:00\"}" },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/reschedule"
+          }
+        },
+        {
+          "name": "Cancel",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
+          }
+        },
+        {
+          "name": "Doctor: today's queue",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const next = pm.response.json().find(a => a.status === 'CONFIRMED');",
+            "if (next) { pm.collectionVariables.set('queueAppointmentId', next.id); }"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{doctorToken}}" }],
+            "url": "{{baseUrl}}/doctor/queue"
+          }
+        },
+        {
+          "name": "Doctor: mark visit completed",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"COMPLETED\"}" },
+            "url": "{{baseUrl}}/appointments/{{queueAppointmentId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Prescriptions",
+      "item": [
+        {
+          "name": "Doctor: write prescription",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"notes\":\"Low salt diet. Review in 2 weeks.\",\"items\":[{\"medicineId\":10,\"dose\":\"1 tablet\",\"frequency\":\"Once daily\",\"duration\":\"30 days\",\"quantity\":3},{\"medicineId\":1,\"dose\":\"1 tablet\",\"frequency\":\"When needed\",\"duration\":\"5 days\",\"quantity\":1}]}" },
+            "url": "{{baseUrl}}/appointments/{{queueAppointmentId}}/prescription"
+          }
+        },
+        {
+          "name": "Doctor: my prescriptions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{doctorToken}}" }],
+            "url": "{{baseUrl}}/prescriptions"
+          }
+        },
+        {
+          "name": "Patient: my prescriptions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/prescriptions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Pharmacy",
+      "item": [
+        {
+          "name": "Browse medicines",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/medicines?q=&page=0"
+          }
+        },
+        {
+          "name": "Pharmacist: low-stock medicines",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacistToken}}" }],
+            "url": "{{baseUrl}}/medicines?lowStock=true"
+          }
+        },
+        {
+          "name": "Place order (stock decrements)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('orderId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"items\":[{\"medicineId\":1,\"qty\":2},{\"medicineId\":2,\"qty\":1}]}" },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Order more than stock -> 400",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400 Only X left', () => {",
+            "  pm.response.to.have.status(400);",
+            "  pm.expect(pm.response.json().message).to.include('left in stock');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"items\":[{\"medicineId\":3,\"qty\":50}]}" },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Pharmacist: pending orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacistToken}}" }],
+            "url": "{{baseUrl}}/orders?status=PENDING"
+          }
+        },
+        {
+          "name": "Pharmacist: deliver order",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pharmacistToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Lab tests",
+      "item": [
+        {
+          "name": "List lab tests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/lab-tests"
+          }
+        },
+        {
+          "name": "Book lab test",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('labBookingId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"labTestId\":2,\"date\":\"{{tomorrow}}\"}" },
+            "url": "{{baseUrl}}/lab-bookings"
+          }
+        },
+        {
+          "name": "Admin: sample collected",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"SAMPLE_COLLECTED\"}" },
+            "url": "{{baseUrl}}/lab-bookings/{{labBookingId}}/status"
+          }
+        },
+        {
+          "name": "Admin: report ready",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"REPORT_READY\"}" },
+            "url": "{{baseUrl}}/lab-bookings/{{labBookingId}}/status"
+          }
+        },
+        {
+          "name": "Patient: view report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/lab-bookings/{{labBookingId}}/report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Dashboards",
+      "item": [
+        {
+          "name": "Patient dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/dashboard/patient"
+          }
+        },
+        {
+          "name": "Doctor dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{doctorToken}}" }],
+            "url": "{{baseUrl}}/dashboard/doctor"
+          }
+        },
+        {
+          "name": "Pharmacist dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacistToken}}" }],
+            "url": "{{baseUrl}}/dashboard/pharmacist"
+          }
+        },
+        {
+          "name": "Admin dashboard (live counts)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/dashboard/admin"
+          }
+        },
+        {
+          "name": "Patient opens admin dashboard -> 403",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/dashboard/admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Admin",
+      "item": [
+        {
+          "name": "Users (doctors)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?role=DOCTOR"
+          }
+        },
+        {
+          "name": "Export appointments CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/export/appointments.csv"
+          }
+        }
+      ]
+    }
+  ]
+}
