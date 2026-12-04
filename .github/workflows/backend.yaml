@@ -6,12 +6,12 @@ on:
     paths:
       - "backend/**"
       - "database/**"
-      - ".github/workflows/backend.yml"
+      - ".github/workflows/backend.yaml"
   pull_request:
     paths:
       - "backend/**"
       - "database/**"
-      - ".github/workflows/backend.yml"
+      - ".github/workflows/backend.yaml"
 
 jobs:
   build:
