@@ -43,12 +43,7 @@ public class UserService {
     public MeResponse updatePatientProfile(Long userId, PatientProfileRequest req) {
         Patient p = patientRepository.findByUserId(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Patient profile not found"));
-        p.setAge(req.age());
-        p.setGender(blankToNull(req.gender()));
-        p.setBloodGroup(blankToNull(req.bloodGroup()));
-        p.setAddress(blankToNull(req.address()));
-        p.setAllergies(blankToNull(req.allergies()));
-        p.setEmergencyContact(blankToNull(req.emergencyContact()));
+        req.applyTo(p);
         return toMe(p.getUser());
     }
 

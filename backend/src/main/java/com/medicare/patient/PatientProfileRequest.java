@@ -13,4 +13,16 @@ public record PatientProfileRequest(
         @Size(max = 500) String allergies,
         @Pattern(regexp = "^[6-9]\\d{9}$", message = "must be a valid 10-digit mobile number") String emergencyContact
 ) {
+    public void applyTo(Patient p) {
+        p.setAge(age);
+        p.setGender(blankToNull(gender));
+        p.setBloodGroup(blankToNull(bloodGroup));
+        p.setAddress(blankToNull(address));
+        p.setAllergies(blankToNull(allergies));
+        p.setEmergencyContact(blankToNull(emergencyContact));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
 }
