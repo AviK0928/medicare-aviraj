@@ -1,6 +1,15 @@
 package com.medicare.user;
 
 import com.medicare.common.ApiException;
+import com.medicare.doctor.Doctor;
+import com.medicare.doctor.DoctorProfileRequest;
+import com.medicare.doctor.DoctorRepository;
+import com.medicare.doctor.DoctorService;
+import com.medicare.doctor.DoctorSettings;
+import com.medicare.patient.Patient;
+import com.medicare.patient.PatientProfile;
+import com.medicare.patient.PatientProfileRequest;
+import com.medicare.patient.PatientRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,19 +21,43 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
+    private final DoctorService doctorService;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
-    public UserResponse getMe(Long userId) {
-        return UserResponse.from(find(userId));
+    public MeResponse getMe(Long userId) {
+        return toMe(find(userId));
     }
 
     @Transactional
-    public UserResponse updateMe(Long userId, UpdateProfileRequest req) {
+    public MeResponse updateMe(Long userId, UpdateProfileRequest req) {
         User user = find(userId);
         user.setName(req.name().trim());
         user.setPhone(req.phone());
-        return UserResponse.from(user);
+        return toMe(user);
+    }
+
+    @Transactional
+    public MeResponse updatePatientProfile(Long userId, PatientProfileRequest req) {
+        Patient p = patientRepository.findByUserId(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Patient profile not found"));
+        p.setAge(req.age());
+        p.setGender(blankToNull(req.gender()));
+        p.setBloodGroup(blankToNull(req.bloodGroup()));
+        p.setAddress(blankToNull(req.address()));
+        p.setAllergies(blankToNull(req.allergies()));
+        p.setEmergencyContact(blankToNull(req.emergencyContact()));
+        return toMe(p.getUser());
+    }
+
+    @Transactional
+    public MeResponse updateDoctorProfile(Long userId, DoctorProfileRequest req) {
+        Doctor d = doctorRepository.findByUserId(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Doctor profile not found"));
+        doctorService.applyProfile(d, req);
+        return toMe(d.getUser());
     }
 
     @Transactional
@@ -39,8 +72,23 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
     }
 
+    MeResponse toMe(User user) {
+        PatientProfile patient = user.getRole() == Role.PATIENT
+                ? patientRepository.findByUserId(user.getId()).map(PatientProfile::from).orElse(null)
+                : null;
+        DoctorSettings doctor = user.getRole() == Role.DOCTOR
+                ? doctorRepository.findByUserId(user.getId()).map(DoctorSettings::from).orElse(null)
+                : null;
+        return new MeResponse(user.getId(), user.getName(), user.getEmail(), user.getPhone(), user.getRole(),
+                patient, doctor);
+    }
+
     private User find(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

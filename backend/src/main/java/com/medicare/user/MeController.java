@@ -1,9 +1,12 @@
 package com.medicare.user;
 
 import com.medicare.auth.AuthUser;
+import com.medicare.doctor.DoctorProfileRequest;
+import com.medicare.patient.PatientProfileRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,13 +18,27 @@ public class MeController {
     private final UserService userService;
 
     @GetMapping
-    public UserResponse me(@AuthenticationPrincipal AuthUser me) {
+    public MeResponse me(@AuthenticationPrincipal AuthUser me) {
         return userService.getMe(me.id());
     }
 
     @PutMapping
-    public UserResponse update(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody UpdateProfileRequest req) {
+    public MeResponse update(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody UpdateProfileRequest req) {
         return userService.updateMe(me.id(), req);
+    }
+
+    @PutMapping("/patient-profile")
+    @PreAuthorize("hasRole('PATIENT')")
+    public MeResponse updatePatient(@AuthenticationPrincipal AuthUser me,
+                                    @Valid @RequestBody PatientProfileRequest req) {
+        return userService.updatePatientProfile(me.id(), req);
+    }
+
+    @PutMapping("/doctor-profile")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public MeResponse updateDoctor(@AuthenticationPrincipal AuthUser me,
+                                   @Valid @RequestBody DoctorProfileRequest req) {
+        return userService.updateDoctorProfile(me.id(), req);
     }
 
     @PutMapping("/password")
