@@ -31,6 +31,8 @@ import java.util.Set;
 public class AppointmentService {
 
     private static final Set<String> SCOPES = Set.of("all", "upcoming", "past");
+    private static final Set<AppointmentStatus> DOCTOR_STATUSES =
+            EnumSet.of(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW);
 
     private final AppointmentRepository appointmentRepository;
     private final PatientRepository patientRepository;
@@ -84,6 +86,56 @@ public class AppointmentService {
                 .map(AppointmentView::from));
     }
 
+    @Transactional
+    public AppointmentView cancel(AuthUser me, Long id) {
+        Appointment a = findAccessible(me, id);
+        assertChangeable(a, "cancelled");
+        a.setStatus(AppointmentStatus.CANCELLED);
+        return AppointmentView.from(a);
+    }
+
+    @Transactional
+    public AppointmentView reschedule(AuthUser me, Long id, RescheduleRequest req) {
+        Appointment a = findAccessible(me, id);
+        assertChangeable(a, "rescheduled");
+        Doctor doctor = doctorService.findBookable(a.getDoctor().getId());
+
+        assertBookable(doctor, a.getPatient(), req.date(), req.slotTime());
+
+        a.setAppointmentDate(req.date());
+        a.setSlotTime(req.slotTime());
+        saveGuarded(a);
+        return AppointmentView.from(a);
+    }
+
+    @Transactional
+    public AppointmentView updateStatus(AuthUser me, Long id, StatusUpdateRequest req) {
+        if (!DOCTOR_STATUSES.contains(req.status())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Status must be COMPLETED or NO_SHOW");
+        }
+        Appointment a = findAccessible(me, id);
+        if (a.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Only confirmed appointments can be updated (current: " + a.getStatus() + ")");
+        }
+        if (a.getAppointmentDate().isAfter(LocalDate.now(clock))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Future appointments cannot be marked yet");
+        }
+        a.setStatus(req.status());
+        return AppointmentView.from(a);
+    }
+
+    @Transactional(readOnly = true)
+    public List<QueueItem> queue(AuthUser me, LocalDate date) {
+        Doctor doctor = currentDoctor(me);
+        LocalDate day = date == null ? LocalDate.now(clock) : date;
+        return appointmentRepository
+                .findByDoctorIdAndAppointmentDateAndStatusNotOrderBySlotTime(doctor.getId(), day, AppointmentStatus.CANCELLED)
+                .stream()
+                .map(QueueItem::from)
+                .toList();
+    }
+
     void assertBookable(Doctor doctor, Patient patient, LocalDate date, LocalTime time) {
         if (!slotService.isValidSlot(doctor.getTimings(), date, time) || slotService.isPast(date, time)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid date/slot");
@@ -108,6 +160,32 @@ public class AppointmentService {
             }
             throw new ApiException(HttpStatus.CONFLICT, "Slot already booked");
         }
+    }
+
+    private void assertChangeable(Appointment a, String action) {
+        if (a.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "A " + a.getStatus().name().toLowerCase(Locale.ROOT).replace('_', '-')
+                            + " appointment cannot be " + action);
+        }
+        if (slotService.isPast(a.getAppointmentDate(), a.getSlotTime())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A past appointment cannot be " + action);
+        }
+    }
+
+    private Appointment findAccessible(AuthUser me, Long id) {
+        Appointment a = appointmentRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Appointment not found"));
+        boolean allowed = switch (me.role()) {
+            case ADMIN -> true;
+            case PATIENT -> a.getPatient().getUser().getId().equals(me.id());
+            case DOCTOR -> a.getDoctor().getUser().getId().equals(me.id());
+            default -> false;
+        };
+        if (!allowed) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Appointment not found");
+        }
+        return a;
     }
 
     private Patient resolvePatient(AuthUser me, Long patientId) {

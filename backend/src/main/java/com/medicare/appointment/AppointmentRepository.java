@@ -2,6 +2,7 @@ package com.medicare.appointment;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -55,4 +56,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
                              @Param("q") String q, @Param("scope") String scope,
                              @Param("today") LocalDate today, @Param("now") LocalTime now,
                              Pageable pageable);
+
+    @EntityGraph(attributePaths = {"patient", "patient.user"})
+    List<Appointment> findByDoctorIdAndAppointmentDateAndStatusNotOrderBySlotTime(
+            Long doctorId, LocalDate date, AppointmentStatus excluded);
+
 }
