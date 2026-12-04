@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -29,4 +30,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query(value = "SELECT u " + SEARCH_WHERE, countQuery = "SELECT count(u) " + SEARCH_WHERE)
     Page<User> search(@Param("roles") Collection<Role> roles, @Param("q") String q,
                       @Param("activeFilter") String activeFilter, Pageable pageable);
+
+    List<User> findTop5ByRoleOrderByCreatedAtDesc(Role role);
 }
