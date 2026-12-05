@@ -209,7 +209,9 @@ class _DoctorSearchScreenState extends State<DoctorSearchScreen> {
       children: [
         Expanded(
           child: Text(
-            _loading ? 'Searching…' : (_error != null ? '' : '$_total doctors found'),
+            _loading
+                ? 'Searching…'
+                : (_error != null ? '' : '$_total doctors found'),
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
