@@ -16,18 +16,29 @@ class AuthProvider extends ChangeNotifier {
   String? _token;
   AppUser? _user;
   bool _ready = false;
+  String? _restoreError;
 
   AppUser? get user => _user;
   bool get isLoggedIn => _user != null;
   bool get ready => _ready;
+  String? get restoreError => _restoreError;
 
   Future<void> restore() async {
-    _token = await _storage.read(key: _tokenKey);
+    _restoreError = null;
+    notifyListeners();
+    _token ??= await _storage.read(key: _tokenKey);
     if (_token != null) {
       try {
-        final res = await api.dio.get<Map<String, dynamic>>('/me');
+        final res = await apiCall(
+          () => api.dio.get<Map<String, dynamic>>('/me'),
+        );
         _user = AppUser.fromJson(res.data!);
-      } catch (_) {
+      } on ApiError catch (e) {
+        if (e.status == null) {
+          _restoreError = e.message;
+          notifyListeners();
+          return;
+        }
         await _clear();
       }
     }
@@ -53,16 +64,14 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> _authenticate(String path, Map<String, String> body) async {
-    try {
-      final res = await api.dio.post<Map<String, dynamic>>(path, data: body);
-      final data = res.data!;
-      _token = data['token'] as String;
-      _user = AppUser.fromJson(data['user'] as Map<String, dynamic>);
-      await _storage.write(key: _tokenKey, value: _token);
-      notifyListeners();
-    } catch (e) {
-      throw ApiError.from(e);
-    }
+    final res = await apiCall(
+      () => api.dio.post<Map<String, dynamic>>(path, data: body),
+    );
+    final data = res.data!;
+    _token = data['token'] as String;
+    _user = AppUser.fromJson(data['user'] as Map<String, dynamic>);
+    await _storage.write(key: _tokenKey, value: _token);
+    notifyListeners();
   }
 
   Future<void> _clear() async {

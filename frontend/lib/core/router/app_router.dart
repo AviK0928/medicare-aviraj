@@ -8,8 +8,13 @@ import 'package:medicare_app/core/widgets/not_found_screen.dart';
 import 'package:medicare_app/core/widgets/state_views.dart';
 import 'package:medicare_app/features/auth/screens/login_screen.dart';
 import 'package:medicare_app/features/auth/screens/register_screen.dart';
+import 'package:medicare_app/features/doctors/screens/doctor_search_screen.dart';
+import 'package:provider/provider.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
+final _screens = <String, Widget Function()>{
+  '/patient/doctors': () => const DoctorSearchScreen(),
+};
 
 String homeFor(Role role) => navItemsFor(role).first.path;
 
@@ -34,10 +39,12 @@ GoRouter buildRouter(AuthProvider auth) {
               GoRoute(
                 path: item.path,
                 pageBuilder: (context, state) => NoTransitionPage(
-                  child: EmptyView(
-                    icon: Icons.construction_outlined,
-                    message: '${item.label} is coming soon',
-                  ),
+                  child:
+                      _screens[item.path]?.call() ??
+                      EmptyView(
+                        icon: Icons.construction_outlined,
+                        message: '${item.label} is coming soon',
+                      ),
                 ),
               ),
         ],
@@ -68,6 +75,13 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final error = auth.restoreError;
+    if (error != null) {
+      return Scaffold(
+        body: ErrorView(message: error, onRetry: auth.restore),
+      );
+    }
     return Scaffold(
       body: Center(
         child: Column(
