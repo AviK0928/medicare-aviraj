@@ -25,7 +25,7 @@ const _items = {
   ],
   Role.doctor: [
     NavItem('Dashboard', Icons.dashboard_outlined, '/doctor'),
-    NavItem("Today's queue", Icons.people_outline, '/doctor/queue'),
+    NavItem("Queue", Icons.people_outline, '/doctor/queue'),
     NavItem('Appointments', Icons.event_outlined, '/doctor/appointments'),
     NavItem(
       'Prescriptions',

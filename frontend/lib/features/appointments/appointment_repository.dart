@@ -70,4 +70,17 @@ class AppointmentRepository {
       ),
     );
   }
+
+  Future<List<QueueItem>> queue(DateTime date) {
+    return apiCall(() async {
+      final res = await _dio.get<List<dynamic>>(
+        '/doctor/queue',
+        queryParameters: {'date': apiDate(date)},
+      );
+      return [
+        for (final e in res.data!)
+          QueueItem.fromJson(e as Map<String, dynamic>),
+      ];
+    });
+  }
 }

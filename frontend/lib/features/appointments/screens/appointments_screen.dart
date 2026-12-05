@@ -58,7 +58,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       context,
       title: 'Cancel appointment?',
       message:
-          'Your appointment with ${a.doctorName} on ${dayLabel(a.date)} '
+          '${_role == Role.patient ? 'Your' : "${a.patientName}'s"} '
+          'appointment with ${a.doctorName} on ${dayLabel(a.date)} '
           'at ${timeLabel(a.slotTime)} will be cancelled.',
       confirmLabel: 'Cancel appointment',
       destructive: true,
