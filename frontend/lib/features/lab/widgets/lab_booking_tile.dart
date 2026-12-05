@@ -63,7 +63,10 @@ class LabBookingTile extends StatelessWidget {
     final b = booking;
     final meta = [
       if (showPatient) b.patientName,
-      'Sample on ${fullDate(b.bookingDate)}',
+      'Booked for ${fullDate(b.bookingDate)}',
+      if (b.sampleCollectedOn != null)
+        'Sample collected ${fullDate(b.sampleCollectedOn!)}',
+      if (b.reportReadyOn != null) 'Report ${fullDate(b.reportReadyOn!)}',
       if (b.orderedBy != null) 'Ordered by ${b.orderedBy}',
     ].join('  ·  ');
     return Card(

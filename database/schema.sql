@@ -122,8 +122,11 @@ CREATE TABLE lab_bookings (
                               ordered_by_doctor_id BIGINT REFERENCES doctors (id),
                               booking_date         DATE       NOT NULL,
                               status               lab_status NOT NULL DEFAULT 'BOOKED',
+                              sample_collected_on  DATE,
+                              report_ready_on      DATE,
                               report_url           VARCHAR(255),
-                              created_at           TIMESTAMP  NOT NULL DEFAULT now()
+                              created_at           TIMESTAMP  NOT NULL DEFAULT now(),
+                              CHECK (report_ready_on IS NULL OR report_ready_on >= sample_collected_on)
 );
 CREATE INDEX idx_lab_bookings_patient ON lab_bookings (patient_id);
 

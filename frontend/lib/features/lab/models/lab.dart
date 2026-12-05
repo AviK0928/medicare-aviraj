@@ -44,25 +44,38 @@ class LabBooking {
     required this.price,
     required this.bookingDate,
     required this.status,
+    required this.sampleCollectedOn,
+    required this.reportReadyOn,
     required this.patientName,
     required this.orderedBy,
   });
 
-  factory LabBooking.fromJson(Map<String, dynamic> json) => LabBooking(
-    id: json['id'] as int,
-    testName: json['testName'] as String,
-    price: (json['price'] as num).toDouble(),
-    bookingDate: DateTime.parse(json['bookingDate'] as String),
-    status: LabStatus.parse(json['status'] as String),
-    patientName: json['patientName'] as String,
-    orderedBy: json['orderedBy'] as String?,
-  );
+  factory LabBooking.fromJson(Map<String, dynamic> json) {
+    DateTime? date(String key) {
+      final v = json[key] as String?;
+      return v == null ? null : DateTime.parse(v);
+    }
+
+    return LabBooking(
+      id: json['id'] as int,
+      testName: json['testName'] as String,
+      price: (json['price'] as num).toDouble(),
+      bookingDate: DateTime.parse(json['bookingDate'] as String),
+      status: LabStatus.parse(json['status'] as String),
+      sampleCollectedOn: date('sampleCollectedOn'),
+      reportReadyOn: date('reportReadyOn'),
+      patientName: json['patientName'] as String,
+      orderedBy: json['orderedBy'] as String?,
+    );
+  }
 
   final int id;
   final String testName;
   final double price;
   final DateTime bookingDate;
   final LabStatus status;
+  final DateTime? sampleCollectedOn;
+  final DateTime? reportReadyOn;
   final String patientName;
   final String? orderedBy;
 }

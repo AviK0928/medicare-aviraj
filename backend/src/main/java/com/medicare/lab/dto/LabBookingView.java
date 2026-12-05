@@ -17,6 +17,8 @@ public record LabBookingView(
         int turnaroundHours,
         LocalDate bookingDate,
         LabStatus status,
+        LocalDate sampleCollectedOn,
+        LocalDate reportReadyOn,
         Long patientId,
         String patientName,
         String orderedBy,
@@ -26,7 +28,8 @@ public record LabBookingView(
     public static LabBookingView from(LabBooking b) {
         LabTest t = b.getLabTest();
         return new LabBookingView(b.getId(), t.getId(), t.getName(), t.getPrice(), t.getTurnaroundHours(),
-                b.getBookingDate(), b.getStatus(), b.getPatient().getId(), b.getPatient().getUser().getName(),
+                b.getBookingDate(), b.getStatus(), b.getSampleCollectedOn(), b.getReportReadyOn(),
+                b.getPatient().getId(), b.getPatient().getUser().getName(),
                 b.getOrderedByDoctor() == null ? null : b.getOrderedByDoctor().getUser().getName(),
                 b.getStatus() == LabStatus.REPORT_READY ? LabService.reportPath(b.getId()) : null,
                 b.getCreatedAt());

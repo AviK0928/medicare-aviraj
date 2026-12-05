@@ -44,6 +44,12 @@ public class LabBooking {
     @Column(nullable = false, columnDefinition = "lab_status")
     private LabStatus status = LabStatus.BOOKED;
 
+    @Column(name = "sample_collected_on")
+    private LocalDate sampleCollectedOn;
+
+    @Column(name = "report_ready_on")
+    private LocalDate reportReadyOn;
+
     @Column(name = "report_url")
     private String reportUrl;
 

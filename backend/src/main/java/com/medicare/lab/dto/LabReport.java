@@ -23,8 +23,8 @@ public record LabReport(
         return new LabReport(b.getId(), t.getName(), t.getDescription(), p.getUser().getName(), p.getAge(),
                 p.getGender(),
                 b.getOrderedByDoctor() == null ? "Self" : b.getOrderedByDoctor().getUser().getName(),
-                b.getBookingDate(),
-                b.getBookingDate().plusDays(Math.max(1, t.getTurnaroundHours() / 24)),
+                b.getSampleCollectedOn(),
+                b.getReportReadyOn(),
                 "Simulated report for demonstration purposes. Not for clinical use.");
     }
 }

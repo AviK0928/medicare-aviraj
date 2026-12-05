@@ -109,8 +109,13 @@ public class LabService {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Invalid status change: " + current + " -> " + req.status());
         }
+        LocalDate today = LocalDate.now(clock);
         booking.setStatus(req.status());
+        if (req.status() == LabStatus.SAMPLE_COLLECTED) {
+            booking.setSampleCollectedOn(today);
+        }
         if (req.status() == LabStatus.REPORT_READY) {
+            booking.setReportReadyOn(today);
             booking.setReportUrl(reportPath(booking.getId()));
         }
         return LabBookingView.from(booking);

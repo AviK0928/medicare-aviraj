@@ -106,11 +106,11 @@ INSERT INTO lab_tests (name, description, price, turnaround_hours) VALUES
                                                                        ('Thyroid Profile',            'T3, T4, TSH',                          550,  24),
                                                                        ('Vitamin D',                  '25-OH Vitamin D level',                1200, 48);
 
-INSERT INTO lab_bookings (patient_id, lab_test_id, ordered_by_doctor_id, booking_date, status, report_url) VALUES
-                                                                                                               (1, 1, NULL, CURRENT_DATE - 8, 'REPORT_READY',     '/reports/sample-report.pdf'),
-                                                                                                               (1, 2, 1,    CURRENT_DATE + 1, 'BOOKED',           NULL),
-                                                                                                               (2, 3, 1,    CURRENT_DATE - 1, 'SAMPLE_COLLECTED', NULL),
-                                                                                                               (6, 5, 6,    CURRENT_DATE - 2, 'REPORT_READY',     '/reports/sample-report.pdf');
+INSERT INTO lab_bookings (patient_id, lab_test_id, ordered_by_doctor_id, booking_date, status, sample_collected_on, report_ready_on, report_url) VALUES
+                                                                                                                                                     (1, 1, NULL, CURRENT_DATE - 8, 'REPORT_READY',     CURRENT_DATE - 8, CURRENT_DATE - 7, '/reports/sample-report.pdf'),
+                                                                                                                                                     (1, 2, 1,    CURRENT_DATE + 1, 'BOOKED',           NULL,             NULL,             NULL),
+                                                                                                                                                     (2, 3, 1,    CURRENT_DATE - 1, 'SAMPLE_COLLECTED', CURRENT_DATE - 1, NULL,             NULL),
+                                                                                                                                                     (6, 5, 6,    CURRENT_DATE - 2, 'REPORT_READY',     CURRENT_DATE - 2, CURRENT_DATE - 1, '/reports/sample-report.pdf');
 
 INSERT INTO reviews (doctor_id, patient_id, rating, comment) VALUES
                                                                  (1, 1, 5, 'Very thorough and explained everything clearly.'),
