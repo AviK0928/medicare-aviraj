@@ -195,31 +195,34 @@ class _DemoAccounts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: 0.4),
-        border: Border.all(color: scheme.primaryContainer),
+    return Material(
+      color: scheme.primaryContainer.withValues(alpha: 0.4),
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.primaryContainer),
         borderRadius: BorderRadius.circular(8),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              'Demo accounts (tap to fill)',
-              style: Theme.of(context).textTheme.labelLarge,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'Demo accounts (tap to fill)',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
             ),
-          ),
-          for (final MapEntry(key: role, value: (email, password))
-              in _demoAccounts.entries)
-            ListTile(
-              dense: true,
-              title: Text('${role.label}: $email / $password'),
-              onTap: () => onPick(role),
-            ),
-        ],
+            for (final MapEntry(key: role, value: (email, password))
+                in _demoAccounts.entries)
+              ListTile(
+                dense: true,
+                title: Text('${role.label}: $email / $password'),
+                onTap: () => onPick(role),
+              ),
+          ],
+        ),
       ),
     );
   }
