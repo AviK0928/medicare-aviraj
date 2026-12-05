@@ -2,19 +2,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medicare_app/core/auth/auth_provider.dart';
 import 'package:medicare_app/core/auth/user.dart';
+import 'package:medicare_app/core/router/nav_items.dart';
+import 'package:medicare_app/core/widgets/app_shell.dart';
 import 'package:medicare_app/core/widgets/not_found_screen.dart';
+import 'package:medicare_app/core/widgets/state_views.dart';
 import 'package:medicare_app/features/auth/screens/login_screen.dart';
 import 'package:medicare_app/features/auth/screens/register_screen.dart';
-import 'package:provider/provider.dart';
 
-const _homes = {
-  Role.patient: '/patient',
-  Role.doctor: '/doctor',
-  Role.pharmacist: '/pharmacy',
-  Role.admin: '/admin',
-};
+const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 
-String homeFor(Role role) => _homes[role]!;
+String homeFor(Role role) => navItemsFor(role).first.path;
 
 GoRouter buildRouter(AuthProvider auth) {
   return GoRouter(
@@ -28,11 +25,23 @@ GoRouter buildRouter(AuthProvider auth) {
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
       ),
-      for (final entry in _homes.entries)
-        GoRoute(
-          path: entry.value,
-          builder: (context, state) => _TempHome(entry.key),
-        ),
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(location: state.uri.path, child: child),
+        routes: [
+          for (final role in Role.values)
+            for (final item in navItemsFor(role))
+              GoRoute(
+                path: item.path,
+                pageBuilder: (context, state) => NoTransitionPage(
+                  child: EmptyView(
+                    icon: Icons.construction_outlined,
+                    message: '${item.label} is coming soon',
+                  ),
+                ),
+              ),
+        ],
+      ),
     ],
   );
 }
@@ -50,7 +59,7 @@ String? _redirect(AuthProvider auth, Uri uri) {
   if (path == '/') return uri.queryParameters['from'] ?? home;
   if (isPublic) return home;
   final section = '/${uri.pathSegments.first}';
-  if (_homes.containsValue(section) && section != home) return home;
+  if (_sections.contains(section) && section != home) return home;
   return null;
 }
 
@@ -70,26 +79,6 @@ class _Splash extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _TempHome extends StatelessWidget {
-  const _TempHome(this.role);
-
-  final Role role;
-
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${role.label} home'),
-        actions: [
-          IconButton(onPressed: auth.logout, icon: const Icon(Icons.logout)),
-        ],
-      ),
-      body: Center(child: Text(auth.user?.name ?? '')),
     );
   }
 }
