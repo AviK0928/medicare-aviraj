@@ -6,6 +6,7 @@ import 'package:medicare_app/core/utils/validators.dart';
 import 'package:medicare_app/core/widgets/form_error_banner.dart';
 import 'package:medicare_app/features/auth/widgets/auth_layout.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/core/widgets/password_field.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -112,10 +113,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               validator: Validators.phone,
             ),
             const SizedBox(height: 8),
-            TextFormField(
+            PasswordField(
               controller: _password,
-              decoration: const InputDecoration(labelText: 'Password'),
-              obscureText: true,
               forceErrorText: _fieldErrors['password'],
               validator: Validators.password,
               onFieldSubmitted: (_) => _submit(),

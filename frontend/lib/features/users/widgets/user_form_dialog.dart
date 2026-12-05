@@ -9,6 +9,7 @@ import 'package:medicare_app/features/users/user_repository.dart';
 import 'package:medicare_app/features/users/widgets/doctor_fields.dart';
 import 'package:medicare_app/features/users/widgets/patient_fields.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/core/widgets/password_field.dart';
 
 Future<bool> showUserForm(
   BuildContext context, {
@@ -154,12 +155,9 @@ class _UserFormState extends State<_UserForm> {
                     if (_isNew) ...[
                       const SizedBox(width: 12),
                       Expanded(
-                        child: TextFormField(
+                        child: PasswordField(
                           controller: _password,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Initial password',
-                          ),
+                          label: 'Initial password',
                           validator: Validators.password,
                         ),
                       ),

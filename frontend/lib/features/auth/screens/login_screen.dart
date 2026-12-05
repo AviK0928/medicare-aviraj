@@ -7,13 +7,7 @@ import 'package:medicare_app/core/utils/validators.dart';
 import 'package:medicare_app/core/widgets/form_error_banner.dart';
 import 'package:medicare_app/features/auth/widgets/auth_layout.dart';
 import 'package:provider/provider.dart';
-
-const _demoAccounts = {
-  Role.patient: ('priya@medicare.in', 'patient123'),
-  Role.doctor: ('dr.rao@medicare.in', 'doctor123'),
-  Role.pharmacist: ('pharma@medicare.in', 'pharma123'),
-  Role.admin: ('admin@medicare.in', 'admin123'),
-};
+import 'package:medicare_app/core/widgets/password_field.dart';
 
 const _roleIcons = {
   Role.patient: Icons.person_outline,
@@ -42,16 +36,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _email.dispose();
     _password.dispose();
     super.dispose();
-  }
-
-  void _fillDemo(Role role) {
-    final (email, password) = _demoAccounts[role]!;
-    setState(() {
-      _role = role;
-      _email.text = email;
-      _password.text = password;
-      _error = null;
-    });
   }
 
   Future<void> _submit() async {
@@ -103,10 +87,8 @@ class _LoginScreenState extends State<LoginScreen> {
               validator: Validators.email,
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            PasswordField(
               controller: _password,
-              decoration: const InputDecoration(labelText: 'Password'),
-              obscureText: true,
               validator: (v) => Validators.required(v, 'Password'),
               onFieldSubmitted: (_) => _submit(),
             ),
@@ -150,8 +132,6 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: () => context.go('/register'),
               child: const Text("Don't have an account? Register"),
             ),
-            const SizedBox(height: 16),
-            _DemoAccounts(onPick: _fillDemo),
           ],
         ),
       ),
@@ -182,47 +162,6 @@ class _RoleCard extends StatelessWidget {
         title: Text(role.label),
         trailing: Icon(selected ? Icons.check_circle : Icons.chevron_right),
         onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _DemoAccounts extends StatelessWidget {
-  const _DemoAccounts({required this.onPick});
-
-  final void Function(Role role) onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.primaryContainer.withValues(alpha: 0.4),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: scheme.primaryContainer),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                'Demo accounts (tap to fill)',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ),
-            for (final MapEntry(key: role, value: (email, password))
-                in _demoAccounts.entries)
-              ListTile(
-                dense: true,
-                title: Text('${role.label}: $email / $password'),
-                onTap: () => onPick(role),
-              ),
-          ],
-        ),
       ),
     );
   }

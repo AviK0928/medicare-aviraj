@@ -12,6 +12,7 @@ import 'package:medicare_app/features/users/user_repository.dart';
 import 'package:medicare_app/features/users/widgets/doctor_fields.dart';
 import 'package:medicare_app/features/users/widgets/patient_fields.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/core/widgets/password_field.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -118,26 +119,21 @@ class _ProfileBodyState extends State<_ProfileBody> {
           saveLabel: 'Change password',
           onSave: _changePassword,
           children: [
-            TextFormField(
+            PasswordField(
               controller: _current,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Current password'),
+              label: 'Current password',
               validator: (v) => Validators.required(v, 'Current password'),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            PasswordField(
               controller: _next,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'New password'),
+              label: 'New password',
               validator: Validators.password,
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            PasswordField(
               controller: _confirm,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Confirm new password',
-              ),
+              label: 'Confirm new password',
               validator: (v) =>
                   v == _next.text ? null : 'Passwords do not match',
             ),
