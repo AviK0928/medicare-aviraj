@@ -1,4 +1,12 @@
-enum Role { patient, doctor, pharmacist, admin }
+enum Role {
+  patient('Patient'),
+  doctor('Doctor'),
+  pharmacist('Pharmacist'),
+  admin('Admin');
+
+  const Role(this.label);
+  final String label;
+}
 
 class AppUser {
   AppUser({
