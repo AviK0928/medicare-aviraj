@@ -10,6 +10,7 @@ import 'package:medicare_app/core/utils/formats.dart';
 import 'package:medicare_app/core/utils/toast.dart';
 import 'package:medicare_app/core/widgets/confirm_dialog.dart';
 import 'package:medicare_app/core/widgets/state_views.dart';
+import 'package:medicare_app/features/lab/widgets/book_lab_test_dialog.dart';
 import 'package:medicare_app/features/pharmacy/cart_provider.dart';
 import 'package:medicare_app/features/prescriptions/models/prescription.dart';
 import 'package:medicare_app/features/prescriptions/prescription_repository.dart';
@@ -66,6 +67,17 @@ class _PrescriptionDetailScreenState extends State<PrescriptionDetailScreen> {
       if (mounted) showToast(context, 'Could not create the PDF', error: true);
     } finally {
       if (mounted) setState(() => _downloading = false);
+    }
+  }
+
+  Future<void> _orderLab(Prescription rx) async {
+    final ok = await showBookLabTest(
+      context,
+      patientId: rx.patientId,
+      patientName: rx.patientName,
+    );
+    if (ok && mounted) {
+      showToast(context, 'Lab test ordered for ${rx.patientName}');
     }
   }
 
@@ -139,12 +151,18 @@ class _PrescriptionDetailScreenState extends State<PrescriptionDetailScreen> {
                     icon: const Icon(Icons.shopping_cart_outlined),
                     label: const Text('Order medicines'),
                   ),
-                if (canEdit)
+                if (canEdit) ...[
                   OutlinedButton.icon(
                     onPressed: () => _edit(rx),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit'),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: () => _orderLab(rx),
+                    icon: const Icon(Icons.science_outlined),
+                    label: const Text('Order lab test'),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 16),

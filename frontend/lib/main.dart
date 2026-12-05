@@ -10,6 +10,7 @@ import 'package:medicare_app/features/pharmacy/medicine_repository.dart';
 import 'package:medicare_app/features/pharmacy/order_repository.dart';
 import 'package:medicare_app/features/prescriptions/prescription_repository.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/features/lab/lab_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ void main() {
         Provider.value(value: MedicineRepository(dio)),
         Provider.value(value: PrescriptionRepository(dio)),
         Provider.value(value: OrderRepository(dio)),
+        Provider.value(value: LabRepository(dio)),
       ],
       child: MediCareApp(router: buildRouter(auth)),
     ),

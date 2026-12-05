@@ -21,6 +21,7 @@ import 'package:medicare_app/features/prescriptions/screens/prescription_detail_
 import 'package:medicare_app/features/prescriptions/screens/prescription_editor_screen.dart';
 import 'package:medicare_app/features/prescriptions/screens/prescriptions_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/features/lab/screens/lab_screen.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 
@@ -32,15 +33,18 @@ final _screens = <String, Widget Function(GoRouterState state)>{
     final tab = state.uri.queryParameters['tab'] ?? 'medicines';
     return PharmacyScreen(key: ValueKey(tab), initialTab: tab);
   },
+  '/patient/lab': (_) => const LabScreen(),
   '/doctor/queue': (_) => const DoctorQueueScreen(),
   '/doctor/appointments': (_) => const AppointmentsScreen(),
   '/doctor/prescriptions': (_) => const PrescriptionsScreen(),
+  '/doctor/lab': (_) => const LabScreen(),
   '/pharmacy/medicines': (_) => const ManageMedicinesScreen(),
   '/pharmacy/orders': (_) => const ManageOrdersScreen(),
   '/admin/appointments': (_) => const AppointmentsScreen(),
   '/admin/prescriptions': (_) => const PrescriptionsScreen(),
   '/admin/medicines': (_) => const ManageMedicinesScreen(),
   '/admin/orders': (_) => const ManageOrdersScreen(),
+  '/admin/lab': (_) => const LabScreen(),
 };
 
 int _id(GoRouterState state) => int.tryParse(state.pathParameters['id']!) ?? 0;

@@ -1,10 +1,9 @@
+import 'package:medicare_app/core/pdf/pdf_parts.dart';
 import 'package:medicare_app/core/utils/formats.dart';
 import 'package:medicare_app/features/prescriptions/models/prescription.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-
-final _brand = PdfColor.fromInt(0xFF0F766E);
 
 Future<void> downloadPrescriptionPdf(Prescription rx) async {
   final bold = pw.TextStyle(fontWeight: pw.FontWeight.bold);
@@ -14,47 +13,23 @@ Future<void> downloadPrescriptionPdf(Prescription rx) async {
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(40),
       build: (context) => [
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  'MediCare',
-                  style: pw.TextStyle(
-                    fontSize: 22,
-                    fontWeight: pw.FontWeight.bold,
-                    color: _brand,
-                  ),
-                ),
-                pw.Text('Smart Hospital & Pharmacy'),
-              ],
-            ),
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.end,
-              children: [
-                pw.Text('Prescription #${rx.id}', style: bold),
-                pw.Text('Visit date: ${fullDate(rx.visitDate)}'),
-              ],
-            ),
-          ],
+        pdfHeader(
+          'Prescription #${rx.id}',
+          'Visit date: ${fullDate(rx.visitDate)}',
         ),
-        pw.Divider(color: _brand, thickness: 2),
         pw.SizedBox(height: 8),
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Expanded(
-              child: _block('Doctor', [
+              child: pdfBlock('Doctor', [
                 rx.doctorName,
                 rx.specialization,
                 if (rx.qualifications.isNotEmpty) rx.qualifications,
               ]),
             ),
             pw.Expanded(
-              child: _block('Patient', [
+              child: pdfBlock('Patient', [
                 rx.patientName,
                 if (rx.patientDetails.isNotEmpty) rx.patientDetails,
               ]),
@@ -67,9 +42,9 @@ Future<void> downloadPrescriptionPdf(Prescription rx) async {
           style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 8),
-        pw.TableHelper.fromTextArray(
-          headers: ['#', 'Medicine', 'Dose', 'Frequency', 'Duration', 'Qty'],
-          data: [
+        pdfTable(
+          ['#', 'Medicine', 'Dose', 'Frequency', 'Duration', 'Qty'],
+          [
             for (final (i, item) in rx.items.indexed)
               [
                 '${i + 1}',
@@ -80,14 +55,7 @@ Future<void> downloadPrescriptionPdf(Prescription rx) async {
                 '${item.quantity}',
               ],
           ],
-          headerStyle: pw.TextStyle(
-            fontWeight: pw.FontWeight.bold,
-            color: PdfColors.white,
-          ),
-          headerDecoration: pw.BoxDecoration(color: _brand),
-          cellAlignments: {0: pw.Alignment.center, 5: pw.Alignment.center},
-          border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-          cellPadding: const pw.EdgeInsets.all(6),
+          align: {0: pw.Alignment.center, 5: pw.Alignment.center},
         ),
         if (rx.notes.isNotEmpty) ...[
           pw.SizedBox(height: 20),
@@ -112,23 +80,5 @@ Future<void> downloadPrescriptionPdf(Prescription rx) async {
   await Printing.sharePdf(
     bytes: await doc.save(),
     filename: 'prescription-${rx.id}.pdf',
-  );
-}
-
-pw.Widget _block(String label, List<String> lines) {
-  return pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.Text(
-        label.toUpperCase(),
-        style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
-      ),
-      pw.SizedBox(height: 2),
-      for (final (i, line) in lines.indexed)
-        pw.Text(
-          line,
-          style: i == 0 ? pw.TextStyle(fontWeight: pw.FontWeight.bold) : null,
-        ),
-    ],
   );
 }

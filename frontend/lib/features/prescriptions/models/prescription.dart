@@ -71,6 +71,7 @@ class Prescription {
     required this.doctorName,
     required this.specialization,
     required this.qualifications,
+    required this.patientId,
     required this.patientName,
     required this.patientAge,
     required this.patientGender,
@@ -88,6 +89,7 @@ class Prescription {
       doctorName: doctor['name'] as String,
       specialization: doctor['specialization'] as String,
       qualifications: doctor['qualifications'] as String? ?? '',
+      patientId: patient['id'] as int,
       patientName: patient['name'] as String,
       patientAge: patient['age'] as int?,
       patientGender: patient['gender'] as String? ?? '',
@@ -105,6 +107,7 @@ class Prescription {
   final String doctorName;
   final String specialization;
   final String qualifications;
+  final int patientId;
   final String patientName;
   final int? patientAge;
   final String patientGender;
