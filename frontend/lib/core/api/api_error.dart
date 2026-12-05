@@ -25,3 +25,11 @@ class ApiError implements Exception {
   @override
   String toString() => message;
 }
+
+Future<T> apiCall<T>(Future<T> Function() call) async {
+  try {
+    return await call();
+  } catch (e) {
+    throw ApiError.from(e);
+  }
+}
