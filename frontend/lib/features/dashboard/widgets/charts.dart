@@ -17,6 +17,15 @@ const chartPalette = [
 
 final _weekday = DateFormat('E');
 
+double niceStep(double raw, {bool integer = false}) {
+  if (raw <= 1) return 1;
+  final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  for (final m in integer ? const [1, 2, 5, 10] : const [1, 2, 2.5, 5, 10]) {
+    if (m * mag >= raw) return m * mag;
+  }
+  return 10 * mag;
+}
+
 FlTitlesData _titles(
   BuildContext context, {
   required int count,
@@ -34,8 +43,9 @@ FlTitlesData _titles(
         showTitles: true,
         reservedSize: 44,
         interval: interval,
-        getTitlesWidget: (v, meta) =>
-            Text(left?.call(v) ?? '${v.toInt()}', style: style),
+        getTitlesWidget: (v, meta) => v >= meta.max
+            ? const SizedBox.shrink()
+            : Text(left?.call(v) ?? '${v.toInt()}', style: style),
       ),
     ),
     bottomTitles: AxisTitles(
@@ -67,7 +77,7 @@ class DayBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     final top = days.fold<int>(0, (m, d) => math.max(m, d.count));
-    final interval = math.max(1, (top / 4).ceil()).toDouble();
+    final interval = niceStep(top / 4, integer: true);
     return SizedBox(
       height: 220,
       child: BarChart(
@@ -115,7 +125,7 @@ class AmountLineChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     final top = days.fold<double>(0, (m, d) => math.max(m, d.amount));
-    final interval = math.max(1.0, (top / 4).ceilToDouble());
+    final interval = niceStep(top / 4);
     final compact = NumberFormat.compact(locale: 'en_IN');
     return SizedBox(
       height: 220,

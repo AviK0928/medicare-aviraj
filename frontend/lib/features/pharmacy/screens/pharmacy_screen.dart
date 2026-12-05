@@ -64,7 +64,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
       final list = await _medRepo.categories();
       if (mounted) setState(() => _categories = list);
     } on ApiError {
-      // Chips are optional; the list still works without them.
+      return;
     }
   }
 
@@ -88,10 +88,12 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final cart = context.watch<CartProvider>();
-    final bar = Row(
+  Widget _bar(CartProvider cart) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SegmentedButton<String>(
           segments: const [
@@ -102,18 +104,23 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
           showSelectedIcon: false,
           onSelectionChanged: (s) => setState(() => _tab = s.first),
         ),
-        const Spacer(),
         FilledButton.tonalIcon(
           onPressed: () => context.push('/patient/pharmacy/cart'),
-          icon: Badge(
-            isLabelVisible: cart.count > 0,
-            label: Text('${cart.count}'),
-            child: const Icon(Icons.shopping_cart_outlined),
+          icon: const Icon(Icons.shopping_cart_outlined),
+          label: Text(
+            cart.isEmpty
+                ? 'Cart'
+                : 'Cart (${cart.count})  ·  ${money(cart.total)}',
           ),
-          label: Text(cart.isEmpty ? 'Cart' : money(cart.total)),
         ),
       ],
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
+    final bar = _bar(cart);
 
     if (_tab == 'orders') {
       return PagedListView<Order>(
