@@ -6,14 +6,15 @@ import 'package:medicare_app/core/router/nav_items.dart';
 import 'package:medicare_app/core/widgets/app_shell.dart';
 import 'package:medicare_app/core/widgets/not_found_screen.dart';
 import 'package:medicare_app/core/widgets/state_views.dart';
+import 'package:medicare_app/features/appointments/screens/appointments_screen.dart';
+import 'package:medicare_app/features/appointments/screens/book_appointment_screen.dart';
+import 'package:medicare_app/features/appointments/screens/doctor_queue_screen.dart';
 import 'package:medicare_app/features/auth/screens/login_screen.dart';
 import 'package:medicare_app/features/auth/screens/register_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_profile_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_search_screen.dart';
+import 'package:medicare_app/features/prescriptions/screens/prescription_editor_screen.dart';
 import 'package:provider/provider.dart';
-import 'package:medicare_app/features/appointments/screens/book_appointment_screen.dart';
-import 'package:medicare_app/features/appointments/screens/appointments_screen.dart';
-import 'package:medicare_app/features/appointments/screens/doctor_queue_screen.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 
@@ -26,6 +27,17 @@ final _screens = <String, Widget Function()>{
 };
 
 int _id(GoRouterState state) => int.tryParse(state.pathParameters['id']!) ?? 0;
+
+GoRoute _rxEditorRoute() => GoRoute(
+  path: ':id/prescription',
+  pageBuilder: (context, state) => NoTransitionPage(
+    child: PrescriptionEditorScreen(
+      key: ValueKey(_id(state)),
+      appointmentId: _id(state),
+      subtitle: state.extra as String?,
+    ),
+  ),
+);
 
 final _children = <String, List<RouteBase>>{
   '/patient/doctors': [
@@ -50,6 +62,9 @@ final _children = <String, List<RouteBase>>{
       ],
     ),
   ],
+  '/doctor/queue': [_rxEditorRoute()],
+  '/doctor/appointments': [_rxEditorRoute()],
+  '/admin/appointments': [_rxEditorRoute()],
 };
 
 String homeFor(Role role) => navItemsFor(role).first.path;

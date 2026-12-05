@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medicare_app/core/api/api_error.dart';
 import 'package:medicare_app/core/utils/formats.dart';
@@ -95,6 +96,15 @@ class _DoctorQueueScreenState extends State<DoctorQueueScreen> {
     } finally {
       if (mounted) setState(() => _busy.remove(item.id));
     }
+  }
+
+  void _openRx(QueueItem item) {
+    context.push(
+      '/doctor/queue/${item.id}/prescription',
+      extra:
+          '${item.patientName}  ·  ${dayLabel(_date)}, '
+          '${timeLabel(item.slotTime)}',
+    );
   }
 
   @override
@@ -195,6 +205,27 @@ class _DoctorQueueScreenState extends State<DoctorQueueScreen> {
     final busy = _busy.contains(item.id);
     final canAct =
         item.status == AppointmentStatus.confirmed && !_date.isAfter(_today);
+    final actions = <Widget>[
+      if (canAct) ...[
+        FilledButton.icon(
+          onPressed: busy
+              ? null
+              : () => _mark(item, AppointmentStatus.completed),
+          icon: const Icon(Icons.check),
+          label: const Text('Complete'),
+        ),
+        OutlinedButton(
+          onPressed: busy ? null : () => _mark(item, AppointmentStatus.noShow),
+          child: const Text('No-show'),
+        ),
+      ],
+      if (item.status == AppointmentStatus.completed)
+        OutlinedButton.icon(
+          onPressed: () => _openRx(item),
+          icon: const Icon(Icons.medication_outlined),
+          label: const Text('Prescription'),
+        ),
+    ];
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -236,29 +267,10 @@ class _DoctorQueueScreenState extends State<DoctorQueueScreen> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text('Reason: ${item.reason}'),
                     ),
-                  if (canAct)
+                  if (actions.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          FilledButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () =>
-                                      _mark(item, AppointmentStatus.completed),
-                            icon: const Icon(Icons.check),
-                            label: const Text('Complete'),
-                          ),
-                          OutlinedButton(
-                            onPressed: busy
-                                ? null
-                                : () => _mark(item, AppointmentStatus.noShow),
-                            child: const Text('No-show'),
-                          ),
-                        ],
-                      ),
+                      child: Wrap(spacing: 8, runSpacing: 8, children: actions),
                     ),
                 ],
               ),
