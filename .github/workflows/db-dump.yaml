@@ -1,0 +1,58 @@
+name: DB dump
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "database/medicare_dump.sql"
+      - ".github/workflows/db-dump.yaml"
+  pull_request:
+    paths:
+      - "database/medicare_dump.sql"
+      - ".github/workflows/db-dump.yaml"
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: medicare
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d medicare"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGPORT: "5433"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: medicare
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Restore dump
+        run: psql -v ON_ERROR_STOP=1 -q -f database/medicare_dump.sql
+
+      - name: Check demo accounts can log in
+        run: |
+          count=$(psql -tA -c "
+            SELECT count(*) FROM users
+            WHERE is_active AND password_hash = crypt(
+              CASE email
+                WHEN 'admin@medicare.in'  THEN 'admin123'
+                WHEN 'pharma@medicare.in' THEN 'pharma123'
+                WHEN 'dr.rao@medicare.in' THEN 'doctor123'
+                WHEN 'priya@medicare.in'  THEN 'patient123'
+              END, password_hash)")
+          echo "Demo accounts found: $count"
+          test "$count" = "4"
