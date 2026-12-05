@@ -27,3 +27,6 @@ String slotLabel(DateTime t) {
   if (days == 1) return 'Tomorrow, $time';
   return '${_day.format(t)}, $time';
 }
+
+final _full = DateFormat('d MMM yyyy');
+String fullDate(DateTime d) => _full.format(d);

@@ -8,12 +8,28 @@ import 'package:medicare_app/core/widgets/not_found_screen.dart';
 import 'package:medicare_app/core/widgets/state_views.dart';
 import 'package:medicare_app/features/auth/screens/login_screen.dart';
 import 'package:medicare_app/features/auth/screens/register_screen.dart';
+import 'package:medicare_app/features/doctors/screens/doctor_profile_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_search_screen.dart';
 import 'package:provider/provider.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
+
 final _screens = <String, Widget Function()>{
   '/patient/doctors': () => const DoctorSearchScreen(),
+};
+
+final _children = <String, List<RouteBase>>{
+  '/patient/doctors': [
+    GoRoute(
+      path: ':id',
+      pageBuilder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id']!) ?? 0;
+        return NoTransitionPage(
+          child: DoctorProfileScreen(key: ValueKey(id), doctorId: id),
+        );
+      },
+    ),
+  ],
 };
 
 String homeFor(Role role) => navItemsFor(role).first.path;
@@ -46,6 +62,7 @@ GoRouter buildRouter(AuthProvider auth) {
                         message: '${item.label} is coming soon',
                       ),
                 ),
+                routes: _children[item.path] ?? const [],
               ),
         ],
       ),
