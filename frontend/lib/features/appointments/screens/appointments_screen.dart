@@ -4,6 +4,7 @@ import 'package:medicare_app/core/api/api_error.dart';
 import 'package:medicare_app/core/api/paged_controller.dart';
 import 'package:medicare_app/core/auth/auth_provider.dart';
 import 'package:medicare_app/core/auth/user.dart';
+import 'package:medicare_app/core/router/nav_items.dart';
 import 'package:medicare_app/core/utils/formats.dart';
 import 'package:medicare_app/core/utils/toast.dart';
 import 'package:medicare_app/core/widgets/confirm_dialog.dart';
@@ -12,6 +13,7 @@ import 'package:medicare_app/features/appointments/appointment_repository.dart';
 import 'package:medicare_app/features/appointments/models/appointment.dart';
 import 'package:medicare_app/features/appointments/widgets/appointment_tile.dart';
 import 'package:medicare_app/features/appointments/widgets/reschedule_dialog.dart';
+import 'package:medicare_app/features/prescriptions/prescription_repository.dart';
 import 'package:provider/provider.dart';
 
 class AppointmentsScreen extends StatefulWidget {
@@ -23,7 +25,9 @@ class AppointmentsScreen extends StatefulWidget {
 
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
   late final _repo = context.read<AppointmentRepository>();
+  late final _rxRepo = context.read<PrescriptionRepository>();
   late final _role = context.read<AuthProvider>().user!.role;
+  late final _base = navItemsFor(_role).first.path;
   final _search = TextEditingController();
   String _scope = 'upcoming';
   late final _list = PagedController<Appointment>(
@@ -86,6 +90,29 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     }
   }
 
+  Future<void> _openRx(Appointment a) async {
+    if (_role != Role.patient) {
+      context.push(
+        '$_base/appointments/${a.id}/prescription',
+        extra:
+            '${a.patientName}  ·  ${dayLabel(a.date)}, '
+            '${timeLabel(a.slotTime)}',
+      );
+      return;
+    }
+    try {
+      final rx = await _rxRepo.forAppointment(a.id);
+      if (!mounted) return;
+      if (rx == null) {
+        showToast(context, 'No prescription for this visit yet');
+        return;
+      }
+      context.push('/patient/prescriptions/${rx.id}');
+    } on ApiError catch (e) {
+      if (mounted) showToast(context, e.message, error: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final patient = _role == Role.patient;
@@ -144,6 +171,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               child: const Text('Cancel'),
             ),
           ],
+          if (a.status == AppointmentStatus.completed)
+            OutlinedButton.icon(
+              onPressed: () => _openRx(a),
+              icon: const Icon(Icons.medication_outlined),
+              label: Text(patient ? 'View prescription' : 'Prescription'),
+            ),
         ],
       ),
     );

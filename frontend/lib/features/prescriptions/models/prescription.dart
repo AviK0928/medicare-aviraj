@@ -109,4 +109,9 @@ class Prescription {
   final int? patientAge;
   final String patientGender;
   final List<RxItem> items;
+
+  String get patientDetails => [
+    if (patientAge != null) '$patientAge yrs',
+    if (patientGender.isNotEmpty) patientGender,
+  ].join('  ·  ');
 }

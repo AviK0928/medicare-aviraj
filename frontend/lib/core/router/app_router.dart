@@ -13,7 +13,9 @@ import 'package:medicare_app/features/auth/screens/login_screen.dart';
 import 'package:medicare_app/features/auth/screens/register_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_profile_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_search_screen.dart';
+import 'package:medicare_app/features/prescriptions/screens/prescription_detail_screen.dart';
 import 'package:medicare_app/features/prescriptions/screens/prescription_editor_screen.dart';
+import 'package:medicare_app/features/prescriptions/screens/prescriptions_screen.dart';
 import 'package:provider/provider.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
@@ -21,9 +23,12 @@ const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 final _screens = <String, Widget Function()>{
   '/patient/doctors': () => const DoctorSearchScreen(),
   '/patient/appointments': () => const AppointmentsScreen(),
+  '/patient/prescriptions': () => const PrescriptionsScreen(),
   '/doctor/queue': () => const DoctorQueueScreen(),
   '/doctor/appointments': () => const AppointmentsScreen(),
+  '/doctor/prescriptions': () => const PrescriptionsScreen(),
   '/admin/appointments': () => const AppointmentsScreen(),
+  '/admin/prescriptions': () => const PrescriptionsScreen(),
 };
 
 int _id(GoRouterState state) => int.tryParse(state.pathParameters['id']!) ?? 0;
@@ -35,6 +40,16 @@ GoRoute _rxEditorRoute() => GoRoute(
       key: ValueKey(_id(state)),
       appointmentId: _id(state),
       subtitle: state.extra as String?,
+    ),
+  ),
+);
+
+GoRoute _rxDetailRoute() => GoRoute(
+  path: ':id',
+  pageBuilder: (context, state) => NoTransitionPage(
+    child: PrescriptionDetailScreen(
+      key: ValueKey(_id(state)),
+      prescriptionId: _id(state),
     ),
   ),
 );
@@ -62,9 +77,12 @@ final _children = <String, List<RouteBase>>{
       ],
     ),
   ],
+  '/patient/prescriptions': [_rxDetailRoute()],
   '/doctor/queue': [_rxEditorRoute()],
   '/doctor/appointments': [_rxEditorRoute()],
+  '/doctor/prescriptions': [_rxDetailRoute()],
   '/admin/appointments': [_rxEditorRoute()],
+  '/admin/prescriptions': [_rxDetailRoute()],
 };
 
 String homeFor(Role role) => navItemsFor(role).first.path;
