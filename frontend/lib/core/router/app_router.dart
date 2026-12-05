@@ -13,6 +13,8 @@ import 'package:medicare_app/features/auth/screens/login_screen.dart';
 import 'package:medicare_app/features/auth/screens/register_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_profile_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_search_screen.dart';
+import 'package:medicare_app/features/pharmacy/screens/cart_screen.dart';
+import 'package:medicare_app/features/pharmacy/screens/pharmacy_screen.dart';
 import 'package:medicare_app/features/prescriptions/screens/prescription_detail_screen.dart';
 import 'package:medicare_app/features/prescriptions/screens/prescription_editor_screen.dart';
 import 'package:medicare_app/features/prescriptions/screens/prescriptions_screen.dart';
@@ -20,15 +22,19 @@ import 'package:provider/provider.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 
-final _screens = <String, Widget Function()>{
-  '/patient/doctors': () => const DoctorSearchScreen(),
-  '/patient/appointments': () => const AppointmentsScreen(),
-  '/patient/prescriptions': () => const PrescriptionsScreen(),
-  '/doctor/queue': () => const DoctorQueueScreen(),
-  '/doctor/appointments': () => const AppointmentsScreen(),
-  '/doctor/prescriptions': () => const PrescriptionsScreen(),
-  '/admin/appointments': () => const AppointmentsScreen(),
-  '/admin/prescriptions': () => const PrescriptionsScreen(),
+final _screens = <String, Widget Function(GoRouterState state)>{
+  '/patient/doctors': (_) => const DoctorSearchScreen(),
+  '/patient/appointments': (_) => const AppointmentsScreen(),
+  '/patient/prescriptions': (_) => const PrescriptionsScreen(),
+  '/patient/pharmacy': (state) {
+    final tab = state.uri.queryParameters['tab'] ?? 'medicines';
+    return PharmacyScreen(key: ValueKey(tab), initialTab: tab);
+  },
+  '/doctor/queue': (_) => const DoctorQueueScreen(),
+  '/doctor/appointments': (_) => const AppointmentsScreen(),
+  '/doctor/prescriptions': (_) => const PrescriptionsScreen(),
+  '/admin/appointments': (_) => const AppointmentsScreen(),
+  '/admin/prescriptions': (_) => const PrescriptionsScreen(),
 };
 
 int _id(GoRouterState state) => int.tryParse(state.pathParameters['id']!) ?? 0;
@@ -78,6 +84,13 @@ final _children = <String, List<RouteBase>>{
     ),
   ],
   '/patient/prescriptions': [_rxDetailRoute()],
+  '/patient/pharmacy': [
+    GoRoute(
+      path: 'cart',
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: CartScreen()),
+    ),
+  ],
   '/doctor/queue': [_rxEditorRoute()],
   '/doctor/appointments': [_rxEditorRoute()],
   '/doctor/prescriptions': [_rxDetailRoute()],
@@ -109,7 +122,7 @@ GoRouter buildRouter(AuthProvider auth) {
                 path: item.path,
                 pageBuilder: (context, state) => NoTransitionPage(
                   child:
-                      _screens[item.path]?.call() ??
+                      _screens[item.path]?.call(state) ??
                       EmptyView(
                         icon: Icons.construction_outlined,
                         message: '${item.label} is coming soon',

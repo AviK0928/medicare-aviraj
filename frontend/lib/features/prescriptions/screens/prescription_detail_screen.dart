@@ -8,7 +8,9 @@ import 'package:medicare_app/core/auth/user.dart';
 import 'package:medicare_app/core/router/nav_items.dart';
 import 'package:medicare_app/core/utils/formats.dart';
 import 'package:medicare_app/core/utils/toast.dart';
+import 'package:medicare_app/core/widgets/confirm_dialog.dart';
 import 'package:medicare_app/core/widgets/state_views.dart';
+import 'package:medicare_app/features/pharmacy/cart_provider.dart';
 import 'package:medicare_app/features/prescriptions/models/prescription.dart';
 import 'package:medicare_app/features/prescriptions/prescription_repository.dart';
 import 'package:medicare_app/features/prescriptions/rx_pdf.dart';
@@ -67,6 +69,45 @@ class _PrescriptionDetailScreenState extends State<PrescriptionDetailScreen> {
     }
   }
 
+  Future<void> _order(Prescription rx) async {
+    final lines = [
+      for (final i in rx.items)
+        if (i.orderable)
+          CartLine(
+            medicineId: i.medicineId,
+            name: i.medicineName,
+            price: i.price,
+            qty: i.quantity.clamp(1, CartProvider.maxQty),
+          ),
+    ];
+    if (lines.isEmpty) {
+      showToast(
+        context,
+        'None of these medicines can be ordered right now',
+        error: true,
+      );
+      return;
+    }
+    final cart = context.read<CartProvider>();
+    if (!cart.isEmpty && cart.prescriptionId != rx.id) {
+      final ok = await confirmDialog(
+        context,
+        title: 'Replace cart?',
+        message:
+            'Your cart has ${cart.count} item(s). They will be replaced '
+            'with the medicines from this prescription.',
+        confirmLabel: 'Replace',
+      );
+      if (!ok || !mounted) return;
+    }
+    cart.replaceWith(lines, prescriptionId: rx.id);
+    final skipped = rx.items.length - lines.length;
+    if (skipped > 0) {
+      showToast(context, '$skipped unavailable medicine(s) left out');
+    }
+    context.push('/patient/pharmacy/cart');
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_error != null) return ErrorView(message: _error!, onRetry: _load);
@@ -92,6 +133,12 @@ class _PrescriptionDetailScreenState extends State<PrescriptionDetailScreen> {
                   icon: const Icon(Icons.download),
                   label: const Text('Download PDF'),
                 ),
+                if (_role == Role.patient)
+                  FilledButton.tonalIcon(
+                    onPressed: () => _order(rx),
+                    icon: const Icon(Icons.shopping_cart_outlined),
+                    label: const Text('Order medicines'),
+                  ),
                 if (canEdit)
                   OutlinedButton.icon(
                     onPressed: () => _edit(rx),
