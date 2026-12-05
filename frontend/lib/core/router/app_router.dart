@@ -22,10 +22,20 @@ import 'package:medicare_app/features/prescriptions/screens/prescription_editor_
 import 'package:medicare_app/features/prescriptions/screens/prescriptions_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:medicare_app/features/lab/screens/lab_screen.dart';
+import 'package:medicare_app/features/dashboard/screens/admin_dashboard_screen.dart';
+import 'package:medicare_app/features/dashboard/screens/doctor_dashboard_screen.dart';
+import 'package:medicare_app/features/dashboard/screens/patient_dashboard_screen.dart';
+import 'package:medicare_app/features/dashboard/screens/pharmacist_dashboard_screen.dart';
+import 'package:medicare_app/features/users/screens/manage_users_screen.dart';
+import 'package:medicare_app/features/users/screens/profile_screen.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 
 final _screens = <String, Widget Function(GoRouterState state)>{
+  '/patient': (_) => const PatientDashboardScreen(),
+  '/doctor': (_) => const DoctorDashboardScreen(),
+  '/pharmacy': (_) => const PharmacistDashboardScreen(),
+  '/admin': (_) => const AdminDashboardScreen(),
   '/patient/doctors': (_) => const DoctorSearchScreen(),
   '/patient/appointments': (_) => const AppointmentsScreen(),
   '/patient/prescriptions': (_) => const PrescriptionsScreen(),
@@ -34,17 +44,25 @@ final _screens = <String, Widget Function(GoRouterState state)>{
     return PharmacyScreen(key: ValueKey(tab), initialTab: tab);
   },
   '/patient/lab': (_) => const LabScreen(),
+  '/patient/profile': (_) => const ProfileScreen(),
   '/doctor/queue': (_) => const DoctorQueueScreen(),
   '/doctor/appointments': (_) => const AppointmentsScreen(),
   '/doctor/prescriptions': (_) => const PrescriptionsScreen(),
   '/doctor/lab': (_) => const LabScreen(),
+  '/doctor/profile': (_) => const ProfileScreen(),
   '/pharmacy/medicines': (_) => const ManageMedicinesScreen(),
   '/pharmacy/orders': (_) => const ManageOrdersScreen(),
+  '/pharmacy/profile': (_) => const ProfileScreen(),
   '/admin/appointments': (_) => const AppointmentsScreen(),
   '/admin/prescriptions': (_) => const PrescriptionsScreen(),
   '/admin/medicines': (_) => const ManageMedicinesScreen(),
   '/admin/orders': (_) => const ManageOrdersScreen(),
   '/admin/lab': (_) => const LabScreen(),
+  '/admin/doctors': (_) =>
+      const ManageUsersScreen(key: ValueKey('doctors'), role: Role.doctor),
+  '/admin/patients': (_) =>
+      const ManageUsersScreen(key: ValueKey('patients'), role: Role.patient),
+  '/admin/profile': (_) => const ProfileScreen(),
 };
 
 int _id(GoRouterState state) => int.tryParse(state.pathParameters['id']!) ?? 0;

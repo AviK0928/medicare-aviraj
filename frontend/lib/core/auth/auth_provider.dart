@@ -63,6 +63,12 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshUser() async {
+    final res = await apiCall(() => api.dio.get<Map<String, dynamic>>('/me'));
+    _user = AppUser.fromJson(res.data!);
+    notifyListeners();
+  }
+
   Future<void> _authenticate(String path, Map<String, String> body) async {
     final res = await apiCall(
       () => api.dio.post<Map<String, dynamic>>(path, data: body),
