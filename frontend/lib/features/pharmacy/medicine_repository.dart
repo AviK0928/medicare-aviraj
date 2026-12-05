@@ -34,4 +34,16 @@ class MedicineRepository {
       return List<String>.from(res.data!);
     });
   }
+
+  Future<void> create(Map<String, dynamic> body) async {
+    await apiCall(() => _dio.post<void>('/medicines', data: body));
+  }
+
+  Future<void> update(int id, Map<String, dynamic> body) async {
+    await apiCall(() => _dio.put<void>('/medicines/$id', data: body));
+  }
+
+  Future<void> delete(int id) async {
+    await apiCall(() => _dio.delete<void>('/medicines/$id'));
+  }
 }
