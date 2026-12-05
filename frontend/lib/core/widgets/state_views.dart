@@ -14,10 +14,12 @@ class EmptyView extends StatelessWidget {
     super.key,
     required this.message,
     this.icon = Icons.inbox_outlined,
+    this.action,
   });
 
   final String message;
   final IconData icon;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +27,7 @@ class EmptyView extends StatelessWidget {
     return _StateMessage(
       icon: Icon(icon, size: 48, color: color),
       message: message,
+      action: action,
     );
   }
 }

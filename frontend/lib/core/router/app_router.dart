@@ -11,23 +11,39 @@ import 'package:medicare_app/features/auth/screens/register_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_profile_screen.dart';
 import 'package:medicare_app/features/doctors/screens/doctor_search_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/features/appointments/screens/book_appointment_screen.dart';
+import 'package:medicare_app/features/appointments/screens/appointments_screen.dart';
 
 const _sections = {'/patient', '/doctor', '/pharmacy', '/admin'};
 
 final _screens = <String, Widget Function()>{
   '/patient/doctors': () => const DoctorSearchScreen(),
+  '/patient/appointments': () => const AppointmentsScreen(),
 };
+
+int _id(GoRouterState state) => int.tryParse(state.pathParameters['id']!) ?? 0;
 
 final _children = <String, List<RouteBase>>{
   '/patient/doctors': [
     GoRoute(
       path: ':id',
-      pageBuilder: (context, state) {
-        final id = int.tryParse(state.pathParameters['id']!) ?? 0;
-        return NoTransitionPage(
-          child: DoctorProfileScreen(key: ValueKey(id), doctorId: id),
-        );
-      },
+      pageBuilder: (context, state) => NoTransitionPage(
+        child: DoctorProfileScreen(
+          key: ValueKey(_id(state)),
+          doctorId: _id(state),
+        ),
+      ),
+      routes: [
+        GoRoute(
+          path: 'book',
+          pageBuilder: (context, state) => NoTransitionPage(
+            child: BookAppointmentScreen(
+              key: ValueKey(_id(state)),
+              doctorId: _id(state),
+            ),
+          ),
+        ),
+      ],
     ),
   ],
 };
