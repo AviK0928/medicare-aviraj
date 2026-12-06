@@ -198,7 +198,7 @@ The seed also has 5 more doctors (`doctor123`) and 5 more patients (`patient123`
 ## Limitations
 - Built and tested for web (Chrome). Android and iOS builds weren't set up.
 - No real payments, email or SMS (out of scope in the brief).
-- Passwords can only be reset by an admin. There's no email reset flow.
+- No password reset. Signed-in users can change their password in Profile.
 - Lab reports are generated PDFs, not uploaded files.
 - The JWT is valid for 24 hours, with no refresh token.
 - Single time zone (Asia/Kolkata).
