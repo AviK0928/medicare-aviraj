@@ -15,6 +15,7 @@ import 'package:medicare_app/features/appointments/widgets/appointment_tile.dart
 import 'package:medicare_app/features/appointments/widgets/reschedule_dialog.dart';
 import 'package:medicare_app/features/prescriptions/prescription_repository.dart';
 import 'package:provider/provider.dart';
+import 'package:medicare_app/features/doctors/widgets/review_dialog.dart';
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({super.key});
@@ -86,6 +87,18 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
     if (done == true && mounted) {
       showToast(context, 'Appointment rescheduled');
+      _list.reload();
+    }
+  }
+
+  Future<void> _rate(Appointment a) async {
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (_) =>
+          ReviewDialog(doctorId: a.doctorId, doctorName: a.doctorName),
+    );
+    if (done == true && mounted) {
+      showToast(context, 'Thanks for your review');
       _list.reload();
     }
   }
@@ -176,6 +189,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               onPressed: () => _openRx(a),
               icon: const Icon(Icons.medication_outlined),
               label: Text(patient ? 'View prescription' : 'Prescription'),
+            ),
+          if (patient && a.status == AppointmentStatus.completed && !a.reviewed)
+            OutlinedButton.icon(
+              onPressed: () => _rate(a),
+              icon: const Icon(Icons.star_outline),
+              label: const Text('Rate this doctor'),
             ),
         ],
       ),

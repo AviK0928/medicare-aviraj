@@ -59,6 +59,15 @@ class DoctorRepository {
     });
   }
 
+  Future<void> addReview(int id, int rating, String comment) async {
+    await apiCall(
+      () => _dio.post<void>(
+        '/doctors/$id/reviews',
+        data: {'rating': rating, if (comment.isNotEmpty) 'comment': comment},
+      ),
+    );
+  }
+
   Future<SlotDay> slots(int id, DateTime date) {
     return apiCall(() async {
       final res = await _dio.get<Map<String, dynamic>>(

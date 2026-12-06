@@ -154,6 +154,7 @@ The seed also has 5 more doctors (`doctor123`) and 5 more patients (`patient123`
 - Pharmacy: browse, filter by category, cart (kept per user), place and cancel orders
 - Lab tests: book, track status and download the report PDF
 - Profile: name, phone, medical details, change password
+- Rate a doctor (1 to 5 stars, optional comment) after a completed visit, once per doctor. The doctor's rating becomes the average of their reviews.
 
 **Doctor**
 - Dashboard with today's numbers and a 7-day chart
@@ -185,6 +186,7 @@ The seed also has 5 more doctors (`doctor123`) and 5 more patients (`patient123`
 | Completed visits are final | They can't be cancelled or rescheduled |
 | Stock never goes negative | One atomic `UPDATE … WHERE stock >= qty` per item inside a transaction. Asking for more than is left fails with "Only X left". Nothing is silently capped. Cancelling an order puts the stock back. |
 | Expired medicines | Can't be ordered or prescribed. The pharmacist sees an Expired badge. |
+| Only patients with a completed visit can review | Reviewing a doctor without a completed visit returns 400. One review per patient per doctor; a second one returns 409. The doctor row is locked while a review is saved, so two requests at once can't create a duplicate. The doctor's rating is recalculated as the average of their reviews. |
 | Users only see their own data | Every query is scoped to the user in the JWT. `@PreAuthorize` per role. Proper 401 and 403 responses. |
 | Unique email, valid phone | Database constraints plus validation in the app and the API |
 | Unavailable or inactive doctors | Hidden from search. New bookings and reschedules with them are rejected. |

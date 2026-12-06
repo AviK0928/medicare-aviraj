@@ -25,6 +25,7 @@ class Appointment {
     required this.consultationFee,
     required this.patientId,
     required this.patientName,
+    this.reviewed = false,
   });
 
   factory Appointment.fromJson(Map<String, dynamic> json) => Appointment(
@@ -39,6 +40,7 @@ class Appointment {
     consultationFee: (json['consultationFee'] as num).toDouble(),
     patientId: json['patientId'] as int,
     patientName: json['patientName'] as String,
+    reviewed: json['reviewed'] as bool? ?? false,
   );
 
   final int id;
@@ -52,6 +54,7 @@ class Appointment {
   final double consultationFee;
   final int patientId;
   final String patientName;
+  final bool reviewed;
 
   DateTime get startsAt {
     final parts = slotTime.split(':');

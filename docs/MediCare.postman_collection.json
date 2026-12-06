@@ -159,6 +159,36 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{pharmacistToken}}" }],
             "url": "{{baseUrl}}/doctors"
           }
+        },
+        {
+          "name": "Review without completed visit -> 400",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"rating\":5,\"comment\":\"Great doctor\"}" },
+            "url": "{{baseUrl}}/doctors/5/reviews"
+          }
+        },
+        {
+          "name": "Review same doctor twice -> 409",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"rating\":5,\"comment\":\"Great doctor\"}" },
+            "url": "{{baseUrl}}/doctors/1/reviews"
+          }
         }
       ]
     },
