@@ -19,11 +19,17 @@ public record AppointmentView(
         String specialization,
         BigDecimal consultationFee,
         Long patientId,
-        String patientName
+        String patientName,
+        boolean reviewed
 ) {
     public static AppointmentView from(Appointment a) {
+        return from(a, false);
+    }
+
+    public static AppointmentView from(Appointment a, boolean reviewed) {
         return new AppointmentView(a.getId(), a.getAppointmentDate(), a.getSlotTime(), a.getStatus(), a.getReason(),
                 a.getDoctor().getId(), a.getDoctor().getUser().getName(), a.getDoctor().getSpecialization(),
-                a.getDoctor().getConsultationFee(), a.getPatient().getId(), a.getPatient().getUser().getName());
+                a.getDoctor().getConsultationFee(), a.getPatient().getId(), a.getPatient().getUser().getName(),
+                reviewed);
     }
 }

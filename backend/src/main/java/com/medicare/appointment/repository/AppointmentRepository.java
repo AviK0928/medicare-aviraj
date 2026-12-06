@@ -65,6 +65,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     boolean existsByDoctorIdAndPatientId(Long doctorId, Long patientId);
 
+    boolean existsByDoctorIdAndPatientIdAndStatus(Long doctorId, Long patientId, AppointmentStatus status);
+
     @EntityGraph(attributePaths = {"patient", "patient.user", "doctor", "doctor.user"})
     List<Appointment> findTop5ByOrderByCreatedAtDescIdDesc();
 }

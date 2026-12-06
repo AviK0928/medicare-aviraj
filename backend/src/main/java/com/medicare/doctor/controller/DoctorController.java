@@ -1,12 +1,16 @@
 package com.medicare.doctor.controller;
 
+import com.medicare.auth.security.AuthUser;
 import com.medicare.common.PageResponse;
 import com.medicare.doctor.dto.*;
 import com.medicare.doctor.service.DoctorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -41,6 +45,14 @@ public class DoctorController {
     @GetMapping("/doctors/{id}/reviews")
     public PageResponse<ReviewView> reviews(@PathVariable Long id, @RequestParam(defaultValue = "0") int page) {
         return doctorService.reviews(id, page);
+    }
+
+    @PostMapping("/doctors/{id}/reviews")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('PATIENT')")
+    public ReviewView addReview(@AuthenticationPrincipal AuthUser me, @PathVariable Long id,
+                                @Valid @RequestBody ReviewRequest req) {
+        return doctorService.addReview(me, id, req);
     }
 
     @GetMapping("/doctors/{id}/slots")

@@ -1,12 +1,18 @@
 package com.medicare.doctor.service;
 
+import com.medicare.appointment.entity.AppointmentStatus;
+import com.medicare.appointment.repository.AppointmentRepository;
+import com.medicare.auth.security.AuthUser;
 import com.medicare.common.ApiException;
 import com.medicare.common.PageResponse;
 import com.medicare.doctor.dto.*;
 import com.medicare.doctor.entity.Doctor;
+import com.medicare.doctor.entity.Review;
 import com.medicare.doctor.entity.Timings;
 import com.medicare.doctor.repository.DoctorRepository;
 import com.medicare.doctor.repository.ReviewRepository;
+import com.medicare.patient.entity.Patient;
+import com.medicare.patient.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -15,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -35,6 +42,8 @@ public class DoctorService {
 
     private final DoctorRepository doctorRepository;
     private final ReviewRepository reviewRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final PatientRepository patientRepository;
     private final SlotService slotService;
 
     @Transactional(readOnly = true)
@@ -70,6 +79,34 @@ public class DoctorService {
         return PageResponse.of(reviewRepository
                 .findByDoctorIdOrderByCreatedAtDesc(doctorId, PageRequest.of(Math.max(page, 0), PAGE_SIZE))
                 .map(ReviewView::from));
+    }
+
+    @Transactional
+    public ReviewView addReview(AuthUser me, Long doctorId, ReviewRequest req) {
+        Doctor doctor = doctorRepository.findByIdForUpdate(doctorId)
+                .filter(d -> d.getUser().isActive())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Doctor not found"));
+        Patient patient = patientRepository.findByUserId(me.id())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Patient profile not found"));
+
+        if (!appointmentRepository.existsByDoctorIdAndPatientIdAndStatus(
+                doctorId, patient.getId(), AppointmentStatus.COMPLETED)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "You can review a doctor only after a completed visit");
+        }
+        if (reviewRepository.existsByDoctorIdAndPatientId(doctorId, patient.getId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "You have already reviewed this doctor");
+        }
+
+        Review review = new Review();
+        review.setDoctor(doctor);
+        review.setPatient(patient);
+        review.setRating(req.rating());
+        review.setComment(blankToNull(req.comment()));
+        reviewRepository.save(review);
+
+        double average = reviewRepository.averageRating(doctorId);
+        doctor.setRating(BigDecimal.valueOf(average).setScale(1, RoundingMode.HALF_UP));
+        return ReviewView.from(review);
     }
 
     @Transactional(readOnly = true)

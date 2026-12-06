@@ -9,6 +9,7 @@ import com.medicare.common.ApiException;
 import com.medicare.common.PageResponse;
 import com.medicare.doctor.entity.Doctor;
 import com.medicare.doctor.repository.DoctorRepository;
+import com.medicare.doctor.repository.ReviewRepository;
 import com.medicare.doctor.service.DoctorService;
 import com.medicare.doctor.service.SlotService;
 import com.medicare.patient.entity.Patient;
@@ -39,6 +40,7 @@ public class AppointmentService {
             EnumSet.of(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW);
 
     private final AppointmentRepository appointmentRepository;
+    private final ReviewRepository reviewRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
     private final DoctorService doctorService;
@@ -82,12 +84,13 @@ public class AppointmentService {
         PageRequest pageable = PageRequest.of(Math.max(page, 0), DoctorService.PAGE_SIZE,
                 Sort.by(dir, "appointmentDate", "slotTime"));
 
+        Set<Long> reviewed = patientId == 0 ? Set.of() : reviewRepository.findReviewedDoctorIds(patientId);
         return PageResponse.of(appointmentRepository.search(
                         patientId, doctorId,
                         status == null ? EnumSet.allOf(AppointmentStatus.class) : List.of(status),
                         q == null ? "" : q.trim().toLowerCase(Locale.ROOT), sc,
                         LocalDate.now(clock), LocalTime.now(clock), pageable)
-                .map(AppointmentView::from));
+                .map(a -> AppointmentView.from(a, reviewed.contains(a.getDoctor().getId()))));
     }
 
     @Transactional

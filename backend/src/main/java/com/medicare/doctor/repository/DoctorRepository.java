@@ -1,9 +1,11 @@
 package com.medicare.doctor.repository;
 import com.medicare.doctor.entity.Doctor;
+import jakarta.persistence.LockModeType;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -50,4 +52,8 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
                         @Param("minFee") BigDecimal minFee, @Param("maxFee") BigDecimal maxFee,
                         @Param("minRating") BigDecimal minRating, @Param("minExp") int minExp,
                         @Param("day") String day, @Param("sort") String sort, Pageable pageable);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT d FROM Doctor d WHERE d.id = :id")
+    Optional<Doctor> findByIdForUpdate(@Param("id") Long id);
 }
