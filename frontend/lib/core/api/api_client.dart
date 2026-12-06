@@ -22,10 +22,14 @@ class ApiClient {
     );
   }
 
-  static const baseUrl = String.fromEnvironment(
-    'API_URL',
-    defaultValue: 'http://localhost:8080/api',
-  );
+  static final baseUrl = Uri.base
+      .resolve(
+        const String.fromEnvironment(
+          'API_URL',
+          defaultValue: 'http://localhost:8080/api',
+        ),
+      )
+      .toString();
 
   final String? Function() tokenProvider;
   final void Function() onUnauthorized;

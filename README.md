@@ -91,6 +91,14 @@ For a different API address: `flutter run -d chrome --dart-define=API_URL=http:/
 cd backend && ./mvnw verify     # needs the seeded database on port 5433
 cd frontend && flutter test
 ```
+## Run everything with Docker
+Needs only Docker. Set `JWT_SECRET` in `.env` first (see Backend above).
+```bash
+docker compose --profile app up -d --build
+```
+Open http://localhost:8081. The API and Swagger are on http://localhost:8080.
+`docker compose up -d` without the profile still starts only the database.
+Stop with `docker compose --profile app down` (add `-v` to reset the data).
 
 ## Demo logins
 
