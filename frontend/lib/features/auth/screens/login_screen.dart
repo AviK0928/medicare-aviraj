@@ -108,7 +108,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: TextButton(
                 onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Please contact the admin to reset it'),
+                    content: Text(
+                      "Password reset isn't available in this demo. "
+                      'Signed-in users can change it in Profile.',
+                    ),
                   ),
                 ),
                 child: const Text('Forgot password?'),

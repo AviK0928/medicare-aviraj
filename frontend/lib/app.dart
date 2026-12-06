@@ -14,6 +14,7 @@ class MediCareApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       builder: (context, child) {
+        // Needed until all dependencies migrate to material_ui.
         // ignore: deprecated_member_use
         return MaterialUiCompatibilityBridge(child: child!);
       },
